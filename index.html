@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSA Cryptography Project - Option 1</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --accent: #1d7f5f;
+      --accent-dark: #135943;
+      --border: #d7e1ea;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --danger: #b91c1c;
+      --ok: #166534;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      color: white;
+      padding: 28px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 900px;
+      opacity: 0.95;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto 40px;
+      padding: 0 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      color: var(--accent-dark);
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: -6px;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #bcc9d8;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      background: white;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      border: none;
+      background: var(--accent);
+      color: white;
+      padding: 11px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.96rem;
+      transition: 0.2s ease;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    button:hover {
+      background: var(--accent-dark);
+    }
+
+    button.secondary {
+      background: #475569;
+    }
+
+    button.secondary:hover {
+      background: #334155;
+    }
+
+    .output {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 52px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: bold;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .status.info {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .status.error {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .status.success {
+      background: #f0fdf4;
+      color: var(--ok);
+      border-color: #bbf7d0;
+    }
+
+    .mono {
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      color: var(--accent-dark);
+      margin: 0 0 8px;
+      font-weight: bold;
+    }
+
+    .full {
+      margin-top: 18px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px 0 24px;
+    }
+
+    @media (max-width: 640px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>RSA Cryptography Project</h1>
+    <p>
+      This HTML application demonstrates RSA key generation, digital signatures,
+      encryption, decryption, and authentication between sender A and receiver B.
+    </p>
+  </header>
+
+  <div class="container">
+    <div id="statusBox" class="status info">Enter values for A and B, then generate keys.</div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Sender A: Key Generation</h2>
+        <p class="sub">A signs the message using A's private key.</p>
+
+        <div class="row">
+          <div class="field">
+            <label for="pA">pA</label>
+            <input id="pA" type="number" value="17" min="2" />
+          </div>
+          <div class="field">
+            <label for="qA">qA</label>
+            <input id="qA" type="number" value="11" min="2" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="eA">eA (public exponent)</label>
+          <input id="eA" type="number" value="7" min="2" />
+        </div>
+
+        <button onclick="generateKeys('A')">Generate A Keys</button>
+
+        <div class="field">
+          <label>A Public Key</label>
+          <div id="publicA" class="output mono"></div>
+        </div>
+        <div class="field">
+          <label>A Private Key</label>
+          <div id="privateA" class="output mono"></div>
+        </div>
+        <div class="field">
+          <label>A Details</label>
+          <div id="detailsA" class="output mono"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Receiver B: Key Generation</h2>
+        <p class="sub">B receives the encrypted signed message and decrypts it.</p>
+
+        <div class="row">
+          <div class="field">
+            <label for="pB">pB</label>
+            <input id="pB" type="number" value="19" min="2" />
+          </div>
+          <div class="field">
+            <label for="qB">qB</label>
+            <input id="qB" type="number" value="13" min="2" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="eB">eB (public exponent)</label>
+          <input id="eB" type="number" value="5" min="2" />
+        </div>
+
+        <button onclick="generateKeys('B')">Generate B Keys</button>
+
+        <div class="field">
+          <label>B Public Key</label>
+          <div id="publicB" class="output mono"></div>
+        </div>
+        <div class="field">
+          <label>B Private Key</label>
+          <div id="privateB" class="output mono"></div>
+        </div>
+        <div class="field">
+          <label>B Details</label>
+          <div id="detailsB" class="output mono"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card full">
+      <h2>Message Workflow</h2>
+      <p class="sub">Order: plaintext → sign with A private key → encrypt with B public key → decrypt with B private key → verify with A public key.</p>
+
+      <div class="field">
+        <label for="messageInput">Plaintext message</label>
+        <textarea id="messageInput">HELLO RSA</textarea>
+      </div>
+
+      <button onclick="runRSAFlow()">Run Full RSA Process</button>
+      <button class="secondary" onclick="clearOutputs()">Clear Outputs</button>
+
+      <div class="grid full">
+        <div>
+          <div class="step-title">1. Plaintext to ASCII</div>
+          <div id="asciiOutput" class="output mono"></div>
+        </div>
+        <div>
+          <div class="step-title">2. Signed with A Private Key</div>
+          <div id="signedOutput" class="output mono"></div>
+        </div>
+        <div>
+          <div class="step-title">3. Encrypted with B Public Key</div>
+          <div id="cipherOutput" class="output mono"></div>
+        </div>
+        <div>
+          <div class="step-title">4. Decrypted with B Private Key</div>
+          <div id="decryptedSignedOutput" class="output mono"></div>
+        </div>
+        <div>
+          <div class="step-title">5. Verified with A Public Key</div>
+          <div id="verifiedOutput" class="output mono"></div>
+        </div>
+        <div>
+          <div class="step-title">6. Recovered Text</div>
+          <div id="finalTextOutput" class="output mono"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Built as a single-file HTML RSA demo for encryption, decryption, and digital signatures.
+  </footer>
+
+  <script>
+    const state = {
+      A: null,
+      B: null
+    };
+
+    function setStatus(message, type = 'info') {
+      const box = document.getElementById('statusBox');
+      box.className = `status ${type}`;
+      box.textContent = message;
+    }
+
+    function gcd(a, b) {
+      a = BigInt(a);
+      b = BigInt(b);
+      while (b !== 0n) {
+        const temp = b;
+        b = a % b;
+        a = temp;
+      }
+      return a;
+    }
+
+    function isPrime(num) {
+      num = Number(num);
+      if (!Number.isInteger(num) || num < 2) return false;
+      if (num === 2) return true;
+      if (num % 2 === 0) return false;
+      for (let i = 3; i * i <= num; i += 2) {
+        if (num % i === 0) return false;
+      }
+      return true;
+    }
+
+    function extendedGCD(a, b) {
+      if (b === 0n) {
+        return { g: a, x: 1n, y: 0n };
+      }
+      const result = extendedGCD(b, a % b);
+      return {
+        g: result.g,
+        x: result.y,
+        y: result.x - (a / b) * result.y
+      };
+    }
+
+    function modInverse(e, phi) {
+      const result = extendedGCD(e, phi);
+      if (result.g !== 1n) return null;
+      return ((result.x % phi) + phi) % phi;
+    }
+
+    function modPow(base, exponent, modulus) {
+      base = BigInt(base);
+      exponent = BigInt(exponent);
+      modulus = BigInt(modulus);
+      if (modulus === 1n) return 0n;
+
+      let result = 1n;
+      base = base % modulus;
+
+      while (exponent > 0n) {
+        if (exponent % 2n === 1n) {
+          result = (result * base) % modulus;
+        }
+        exponent = exponent / 2n;
+        base = (base * base) % modulus;
+      }
+
+      return result;
+    }
+
+    function generateKeys(person) {
+      try {
+        const p = Number(document.getElementById(`p${person}`).value);
+        const q = Number(document.getElementById(`q${person}`).value);
+        const e = Number(document.getElementById(`e${person}`).value);
+
+        if (!isPrime(p) || !isPrime(q)) {
+          throw new Error(`${person}: p and q must both be prime numbers.`);
+        }
+        if (p === q) {
+          throw new Error(`${person}: p and q must be different prime numbers.`);
+        }
+        if (!Number.isInteger(e) || e <= 1) {
+          throw new Error(`${person}: e must be an integer greater than 1.`);
+        }
+
+        const n = BigInt(p * q);
+        const phi = BigInt((p - 1) * (q - 1));
+        const eBig = BigInt(e);
+
+        if (eBig >= phi) {
+          throw new Error(`${person}: e must be smaller than phi(n).`);
+        }
+        if (gcd(eBig, phi) !== 1n) {
+          throw new Error(`${person}: gcd(e, phi(n)) must equal 1.`);
+        }
+
+        const d = modInverse(eBig, phi);
+        if (d === null) {
+          throw new Error(`${person}: could not compute modular inverse for d.`);
+        }
+
+        state[person] = {
+          p: BigInt(p),
+          q: BigInt(q),
+          e: eBig,
+          d,
+          n,
+          phi
+        };
+
+        document.getElementById(`public${person}`).textContent = `(n${person}, e${person}) = (${n}, ${eBig})`;
+        document.getElementById(`private${person}`).textContent = `d${person} = ${d}`;
+        document.getElementById(`details${person}`).textContent =
+          `p${person} = ${p}\nq${person} = ${q}\nn${person} = p×q = ${n}\nphi${person} = (p-1)(q-1) = ${phi}\ngcd(e${person}, phi${person}) = 1`;
+
+        setStatus(`${person} keys generated successfully.`, 'success');
+      } catch (error) {
+        setStatus(error.message, 'error');
+      }
+    }
+
+    function textToAsciiArray(text) {
+      const arr = [];
+      for (let i = 0; i < text.length; i++) {
+        arr.push(text.charCodeAt(i));
+      }
+      return arr;
+    }
+
+    function asciiArrayToText(arr) {
+      return arr.map(code => String.fromCharCode(Number(code))).join('');
+    }
+
+    function formatArray(arr) {
+      return `[${arr.map(v => v.toString()).join(', ')}]`;
+    }
+
+    function runRSAFlow() {
+      try {
+        if (!state.A || !state.B) {
+          throw new Error('Please generate keys for both A and B first.');
+        }
+
+        const message = document.getElementById('messageInput').value;
+        if (!message.length) {
+          throw new Error('Please enter a message.');
+        }
+
+        const ascii = textToAsciiArray(message);
+        const maxAscii = Math.max(...ascii);
+
+        if (BigInt(maxAscii) >= state.A.n) {
+          throw new Error(`A's modulus nA must be greater than the largest ASCII value in the message (${maxAscii}).`);
+        }
+        if (BigInt(maxAscii) >= state.B.n) {
+          throw new Error(`B's modulus nB must be greater than the largest ASCII value in the message (${maxAscii}).`);
+        }
+
+        const asciiBig = ascii.map(x => BigInt(x));
+        const signed = asciiBig.map(m => modPow(m, state.A.d, state.A.n));
+        const cipher = signed.map(s => modPow(s, state.B.e, state.B.n));
+        const decryptedSigned = cipher.map(c => modPow(c, state.B.d, state.B.n));
+        const verified = decryptedSigned.map(v => modPow(v, state.A.e, state.A.n));
+        const finalText = asciiArrayToText(verified);
+
+        document.getElementById('asciiOutput').textContent = formatArray(asciiBig);
+        document.getElementById('signedOutput').textContent = formatArray(signed);
+        document.getElementById('cipherOutput').textContent = formatArray(cipher);
+        document.getElementById('decryptedSignedOutput').textContent = formatArray(decryptedSigned);
+        document.getElementById('verifiedOutput').textContent = formatArray(verified);
+        document.getElementById('finalTextOutput').textContent = finalText;
+
+        if (finalText === message) {
+          setStatus('Success: the message was signed, encrypted, decrypted, and verified correctly.', 'success');
+        } else {
+          setStatus('Process completed, but verification failed because the recovered text does not match the original.', 'error');
+        }
+      } catch (error) {
+        setStatus(error.message, 'error');
+      }
+    }
+
+    function clearOutputs() {
+      const ids = [
+        'asciiOutput',
+        'signedOutput',
+        'cipherOutput',
+        'decryptedSignedOutput',
+        'verifiedOutput',
+        'finalTextOutput'
+      ];
+      ids.forEach(id => {
+        document.getElementById(id).textContent = '';
+      });
+      setStatus('Outputs cleared.', 'info');
+    }
+  </script>
+</body>
+</html>
